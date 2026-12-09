@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -25,7 +25,7 @@ const ONE_PIXEL_PNG = Buffer.from(
 );
 
 async function withTempDirectory(run: (directory: string) => Promise<void>): Promise<void> {
-  const root = process.platform === "win32" ? "C:/dev/tmp" : tmpdir();
+  const root = path.join(process.env.DEV_ROOT!, "tmp");
   mkdirSync(root, { recursive: true });
   const directory = mkdtempSync(path.join(root, "markdown-to-docx-test-"));
   try {

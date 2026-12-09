@@ -116,7 +116,7 @@ def rasterize(pdf_path: Path) -> tuple[Path, list[Path]]:
 
 
 def temporary_root() -> Path:
-    root = Path("C:/dev/tmp") if sys.platform == "win32" else Path(tempfile.gettempdir())
+    root = Path(os.environ["DEV_ROOT"]) / "tmp"
     root.mkdir(parents=True, exist_ok=True)
     return root
 
