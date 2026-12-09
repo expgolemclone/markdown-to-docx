@@ -12,11 +12,11 @@ import JSZip from "jszip";
 import { convertMarkdownToDocx, runCli } from "../scripts/markdown-to-docx.ts";
 import { pythonExecutable } from "../scripts/python.ts";
 
-const SKILL_DIRECTORY = fileURLToPath(new URL("../", import.meta.url));
-const CLI_PATH = path.join(SKILL_DIRECTORY, "scripts/markdown-to-docx.ts");
-const IMAGES_PATH = path.join(SKILL_DIRECTORY, "scripts/images.py");
-const RENDER_PATH = path.join(SKILL_DIRECTORY, "scripts/render-docx.py");
-const VISUAL_FIXTURE = path.join(SKILL_DIRECTORY, "tests/fixtures/visual-fixture.md");
+const PROJECT_ROOT = fileURLToPath(new URL("../", import.meta.url));
+const CLI_PATH = path.join(PROJECT_ROOT, "scripts/markdown-to-docx.ts");
+const IMAGES_PATH = path.join(PROJECT_ROOT, "scripts/images.py");
+const RENDER_PATH = path.join(PROJECT_ROOT, "scripts/render-docx.py");
+const VISUAL_FIXTURE = path.join(PROJECT_ROOT, "tests/fixtures/visual-fixture.md");
 const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
 const REL = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -500,7 +500,7 @@ test("black-box renderer returns JSON with one existing PNG per page", { timeout
   mkdirSync(localized);
   const output = path.join(localized, "render.docx");
   await convertMarkdownToDocx(VISUAL_FIXTURE, output, { codeAppendixThreshold: 5 });
-  const rendered = spawnSync(pythonExecutable, [RENDER_PATH, output], { cwd: SKILL_DIRECTORY, encoding: "utf8", timeout: 120_000 });
+  const rendered = spawnSync(pythonExecutable, [RENDER_PATH, output], { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 120_000 });
   assert.equal(rendered.status, 0, rendered.stderr);
   assert.equal(rendered.stderr.trim(), "");
   const result = JSON.parse(rendered.stdout) as { output_directory: string; page_count: number; pages: string[] };
