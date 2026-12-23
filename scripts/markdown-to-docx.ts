@@ -4,7 +4,7 @@ import { existsSync, readFileSync, renameSync, rmSync, statSync, writeFileSync }
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { Document, Packer, UnderlineType } from "docx";
+import { AlignmentType, Document, Footer, Packer, PageNumber, Paragraph, TextRun, UnderlineType } from "docx";
 import { htmlToContent } from "docx/html";
 
 import { resolveMarkdownImagePath } from "./image-path.ts";
@@ -41,7 +41,7 @@ const STYLESHEET = `
 export async function convertMarkdownToDocx(
   inputPath: string,
   outputPath: string,
-  options: { codeAppendixThreshold?: number } = {},
+  options: { codeAppendixThreshold?: number; pageNumbers?: boolean } = {},
 ): Promise<void> {
   const input = path.resolve(inputPath);
   const output = path.resolve(outputPath);
@@ -107,6 +107,18 @@ export async function convertMarkdownToDocx(
       },
     },
     sections: [{
+      footers: options.pageNumbers ? {
+        default: new Footer({
+          children: [new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [new TextRun({
+              children: [PageNumber.CURRENT, " / ", PageNumber.TOTAL_PAGES],
+              color: COLORS.muted,
+              size: 18,
+            })],
+          })],
+        }),
+      } : undefined,
       properties: {
         page: {
           size: { width: PAGE_WIDTH, height: PAGE_HEIGHT },
